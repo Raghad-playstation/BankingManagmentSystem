@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Transfer Sequence Diagram</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+</head><body>
+<pre class="mermaid">
+sequenceDiagram
+  actor Customer
+  participant UI as JavaFX UI
+  participant Service as TransferService
+  participant DAO as AccountDAO
+  participant DB as SQL Database
+
+  Customer->>UI: Enter transfer details
+  UI->>Service: transfer(fromAcct, toAcct, amount)
+  Service->>DAO: findByAccountNumber(toAcct)
+  DAO->>DB: SELECT account
+  DB-->>DAO: account row
+  DAO-->>Service: recipient account
+  alt recipient not found
+    Service-->>UI: error, recipient not found
+  else recipient found
+    Service->>DAO: getBalance(fromAcct)
+    DAO->>DB: SELECT balance
+    DB-->>DAO: balance
+    DAO-->>Service: balance
+    alt insufficient funds
+      Service-->>UI: error, insufficient funds
+    else sufficient funds
+      Service->>DB: BEGIN TRANSACTION
+      Service->>DAO: updateBalance(fromAcct, -amount)
+      DAO->>DB: UPDATE accounts
+      Service->>DAO: updateBalance(toAcct, +amount)
+      DAO->>DB: UPDATE accounts
+      Service->>DAO: insertTransaction(sender record)
+      DAO->>DB: INSERT transaction
+      Service->>DAO: insertTransaction(recipient record)
+      DAO->>DB: INSERT transaction
+      Service->>DB: COMMIT
+      Service-->>UI: success
+      UI-->>Customer: show updated balance
+    end
+  end
+</pre>
+<script>mermaid.initialize({startOnLoad:true, theme:'default'});</script>
+</body></html>
