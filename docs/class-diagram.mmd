@@ -1,0 +1,44 @@
+classDiagram
+  class User {
+    -int userId
+    -String firstName
+    -String lastName
+    -String email
+    -String passwordHash
+    -DateTime createdAt
+    +register()
+    +login()
+    +logout()
+  }
+  class Account {
+    -int accountId
+    -int userId
+    -String accountNumber
+    -BigDecimal balance
+    -String status
+    -DateTime createdAt
+    +deposit(amount)
+    +withdraw(amount)
+    +transfer(toAccount, amount)
+    +getBalance()
+  }
+  class Transaction {
+    -int transactionId
+    -int accountId
+    -int counterpartyAccountId
+    -String type
+    -BigDecimal amount
+    -String description
+    -DateTime createdAt
+  }
+  class Expense {
+    -int expenseId
+    -int accountId
+    -String category
+    -BigDecimal amount
+    -String description
+    -Date expenseDate
+  }
+  User "1" --> "1..*" Account : owns
+  Account "1" --> "0..*" Transaction : has
+  Account "1" --> "0..*" Expense : records

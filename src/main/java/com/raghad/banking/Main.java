@@ -1,4 +1,4 @@
-package com.banking;
+package com.raghad.banking;
 
 public class Main {
     public static void main(String[] args) {
